@@ -1,0 +1,724 @@
+start: |
+  ---———— TERMS AND CONDITIONS ————---
+
+  ${disclaimer}
+  ---———— TERMS AND CONDITIONS ————---
+  
+  This bot will help you complete P2P Monero transactions through the Monero Network Network (LN).
+
+  Once you start up the bot, you can use the following commands:
+
+  1. Publish your order using the /buy or /sell command and follow the instructions.
+
+  2. Wait for another user to pick your request using the "Buy" or "Sell" buttons. You can also pick other users' orders with these buttons!
+
+  3. Your orders and reputation are visible in the ${channel} channel.
+
+  4. If you are selling, the bot will publish the order in the ${channel} channel expecting another user will take it. You can cancel this sell order anytime BEFORE another user takes it with the /cancel command.
+
+  5. Once somebody takes your order, the bot will ask you to pay the LN payment request. Such payment will be held in an escrow that is frozen in your wallet, the order will expire in a maximum lapse of ${orderExpiration} hours starting when the order was taken.
+
+  The bot will reveal who the buyer is so you can send instructions for the FIAT payment to be made. Once you receive the FIAT payment, you must send the funds to the buyer using the /release command.
+
+  6. If you want to buy, publish your order using the /buy command and wait until a seller takes it. You can cancel the order at any time by using the /cancel command.
+
+  7. Once somebody takes your buy order, you must create a LN payment request and send it to the bot. After that, you need to contact your seller to get your FIAT payment instructions. Once you have paid the seller, you should use the /fiatsent command. After the seller's confirmation, the bot will send you the sats to your LN payment request.
+
+  8. If you are taking a selling order, i.e. you buy sats, you must create a LN payment request to get your sats and ask the seller to give you the FIAT payment instructions. Once the seller receives the fiat payment he shall use the /release command to have the sats sent to your wallet.
+
+  9. If you are taking a buy order, i.e. you sell sats, you must pay the LN payment request. These sats will be held until the buyer makes the fiat payment. You must contact the buyer and give him the info needed to proceed with the fiat payment. Once you receive the fiat payment, you must release the fund held by the bot; you must use the /release command, and the sats will be automatically sent to the buyer's wallet.
+
+  You can find more information on how to use this bot here 👇
+
+  https://lnp2pbot.com/learn
+  
+  Make a quick and safe transaction!
+init_bot_error: to use this bot, you need to first initialize the boot with the command /start
+non_handle_error: 👤 To use this bot, you need to activate your Telegram Username. To activate it open the hamburger menu on the top left and select settings -> edit profile -> username
+payment request_payment_request: |
+  A user wants to buy ${order.amount} sats from you for ${currency} ${order.fiat_amount}
+
+  Buyer's reputation: ${rate}, days using the bot: ${days}
+
+  🚨🚨🚨 *ATTENTION:* 🚨🚨🚨
+  *Before pressing the "Continue" button, GO BACK AND CHECK AGAIN THE IMAGE associated with this order*
+
+  By pressing the "Continue" button, you will see a QR code with an image in the center, make sure the images match before paying the payment request
+
+  *If they don't match, that payment request is not from @lnp2pbot, DO NOT PAY the payment request*
+
+  Decide how you want to proceed 👇
+pending_sell: |
+  📝 Offer posted in the ${channel} channel
+
+  Wait for someone to take your sale, if the order is not taken within ${orderExpirationWindow} hours, it will be deleted from the channel
+
+  *🚨 REMEMBER THIS IMAGE because you will see it again in the payment request to be paid*
+
+  *Neither the developers nor the dispute arbitrators are responsible for any loss or damage the user may suffer if they do not follow the instructions*
+
+  By starting the bot, the user accepts the terms and conditions of its use, as well as the privacy policy, for more information, go to /terms
+
+  You can cancel this order before someone takes it by executing 👇
+cancel_order_cmd: |
+  /cancel ${orderId}
+pending_buy: |
+  📝 You offer to buy sats is active in the ${channel} channel.
+
+  You need to wait until another user picks up the order, this order will expire in ${orderExpirationWindow} hours.
+
+  You can cancel this order before another user picks it up by executing the command 👇
+must_be_int: ${fieldName} must be a number
+must_be_numeric: ${fieldName} must be numeric
+sats_amount: sats amount
+fiat_amount: fiat amount
+sell_correct_format: |
+  /sell \<_sats amount_\> \<_fiat amount_\> \<_fiat code_\> \<_payment method_\> \[_premium/discount_\]
+
+  In order to create a sell order of 1000 piconero for 2 US dollars \(USD\) and indicate that the fiat payment is through transfer or ATM deposit, you must avoid \<\> and \[\]\.
+
+  `/sell 1000 2 USD "transfer or ATM deposit"`
+
+  In order to create a sale with a surplus in the price of 3% \(premium\) you need to add the parameter 0 indicating sats amount\. The bot will calculate the selling price using the Monero market price and applying the indicated surplus, you need to add 3 as the last parameter
+
+  `/sell 0 2 USD "payment method" 3`
+
+  In order to create a sell by range, instead of indicating a fixed fiat amount you can indicate a mininum and maximum amount to transact separated by a hyphen *\-*
+
+  `/sell 0 100\-500 USD "payment method" 3`
+buy_correct_format: |
+  /buy \<_sats amount_\> \<_fiat amount_\> \<_fiat code_\> \<_payment method_\> \[_premium/discount_\]
+
+  In order to create an order for 1000 piconero for 2 \(USD\) and indicate that fiat payment is through transfer, you must to omit both \<\> and \[\]\.
+
+  `/buy 1000 2 USD "online transfer"`
+
+  If you do not want to establish a fixed amount of piconero and you want to buy with a price under market value, you can place a buy order establishing a certain discount, such rate is the percentage that will be substracted of market price when your order is published\. You need to specify 0 at the \<_sats amount_\> field, the bot will calculate the price\. If you want to buy with a 2% discount on the price market, you should write \-2 as the last parameter
+
+  `/buy 0 2 USD "payment method" \-2`
+
+  If you want to create a purchase order by range instead of indicating a fixed Fiat amount, you can set the minimum and maximum to transact separated by a hyphen *\-*
+
+  `/buy 0 100\-500 USD "payment method" \-2`
+min_payment request_amount: payment request needs to be equal or higher than ${minPaymentAmount} piconero
+min_expiration_time: Time expiration for the payment request should be of at least ${expirationTime} minutes
+payment request_expired: The payment request has expired
+payment request_expired_long: |
+  The payment request has expired. You can use the following command to send me a new payment request to receive the piconero 👇
+setpayment request_cmd_order: /setpayment request
+payment request_require_destination: Payment needs a receiver address
+payment request_require_hash: Payment needs a hash
+order_id_invalid: Invalid order ID
+order_invalid_type: This ${type} order is invalid
+order_already_taken: This order has already been taken by another user.
+order_already_settled: This order has already been settled.
+invalid_data: You have sent invalid data, try again.
+begin_take_buy: |
+  🤖 Press Continue to take the offer, if you press Cancel, you will be released from the order and it will be republished.
+
+  Note: Remember this image because you will see it again inside the payment request to pay
+  
+  You have ${expirationTime} minutes before this order expires. 👇
+continue: Continue
+cancel: Cancel
+pay_payment request: |
+  Note: Confirm that the attached image matches the one sent during order creation before paying the payment request
+
+  Please pay this payment request of ${amount} sats for ${currency} ${fiatAmount} to start the operation
+payment_received: |
+  🤑 Payment received!
+
+  Now I need the buyer to send an payment request so I can send piconero to his/her wallet. I will put you both in touch as soon as the buyer sends the payment request
+
+  Wait a bit. The collateral will be returned to you if the buyer does not cooperate.
+someone_took_your_order: |
+  🤖 Someone took your order and already sent me the sats, please use a fiat payment processor that allows you to send the money immediately and in which there is no risk of freezing funds.
+
+  If, for any reason, your payment processor puts the payment on pause and the funds do not arrive in less than ${expirationTime}, the sats will return to the seller, putting the buyer at risk. I cannot force the seller to send the sats again.
+
+  Seller Reputation: ${rate}, days using the bot: ${days}
+
+  If you agree with the above, press the button to continue 👇
+you_took_someone_order: |
+  🤖 You took this selling order, please use a fiat payment processor that allows you to send the money immediately and in which there is no risk of freezing funds\\.
+
+  *If, for any reason, your payment processor puts the payment on pause and the funds do not arrive in less than ${expirationTime}, the sats will return to the seller, putting the buyer at risk and I cannot force the seller to send the sats again\\.*
+
+  If you agree with the above, press the button to continue 👇
+get_in_touch_with_seller: |
+  🤖 Order ID: #${orderId}
+
+  Get in touch with the seller, user @${sellerUsername} to get the details on how to send the money, you must send ${currency} ${fiatAmount} using ${paymentMethod}.
+
+  Once you send the money, please let me know with the command 👇
+fiatsent_order_cmd: /fiatsent
+get_in_touch_with_buyer: |
+  🤖 Order ID: #${orderId}
+
+  Get in touch with @${buyerUsername} to give information on how to send you ${currency} ${fiatAmount} through ${paymentMethod}. Do not release those sats until you verify that the buyer paid you the fiat.
+
+  Once you confirm the reception of the money, you must unlock the sats.
+buyer_took_your_order: |
+  🤖 Order ID: #${orderId}
+
+  @${buyerUsername} has taken your order and wants to buy your sats. Get in touch and tell him how to send you ${currency} ${fiatAmount} through ${paymentMethod}.
+  
+  I will notify you when the buyer indicates that they have sent the fiat. After that, you should check if it has arrived.
+
+  If the buyer does not respond, you can initiate a cancellation or a dispute. Remember, an administrator will NEVER contact you to resolve your order unless you open a dispute first.
+waiting_seller_to_pay: 'I have sent a payment request to the seller so he sends your sats for the order ID #${orderId}, as soon as payment is made I will put you both in touch'
+sell_success: Your sats sale has been completed after confirming the payment from @${buyerUsername} ⚡️🍊⚡️
+funds_released: 🕐 @${sellerUsername} already released the sats, expect your payment request to be paid any time, remember your wallet needs to be online to receive through Monero Network Network.
+rate_counterpart: 'Please qualify your counterparty:'
+cant_process_order: This order cannot be processed, please check the ID is correct.
+cant_release_order: This order cannot be released, the buyer has not sent an payment request where to pay
+no_id_related: You do not have any order associated with this ID.
+sell_sats: Sell piconero
+buy_sats: Buy piconero
+order_detail: |
+  ID: `${order._id}`
+
+  Status previous to dispute: ${previousDisputeStatus}
+  
+  Status: ${status}
+
+  Settled by admin: ${settledByAdmin}
+
+  Creator: @${creator || ''}
+
+  Buyer: @${buyerUsername || ''}
+
+  Reputation \\(buyer\\): ${buyerReputation}
+
+  Days in operation \\(buyer\\): ${buyerAge}
+
+  Successful trades \\(buyer\\): ${buyerTrades}
+
+  Seller: @${sellerUsername || ''}
+
+  Reputation \\(seller\\): ${sellerReputation}
+
+  Days in operation \\(seller\\): ${sellerAge}
+
+  Successful trades \\(seller\\): ${sellerTrades}
+
+  Order Amount \\(sats\\): ${order.amount}
+
+  Bot Fee \\(sats\\): ${fee}
+
+  Routing Fee \\(sats\\): ${order.routing_fee}
+
+  Fiat Amount \\(fiat\\) ${order.fiat_code}: ${order.fiat_amount}
+
+  Order payment method: ${paymentMethod}
+
+  Premium/discount: ${priceMargin}
+
+  Community: ${communityName}
+
+  Created: ${createdAt}
+
+  Taken: ${takenAt || ''}
+
+  seller payment request hash: `${order.hash || ''}`
+
+  buyer payment request: `${order.buyer_payment request || ''}`
+seller: seller
+buyer: buyer
+dispute_started_channel: |
+  User ${type} @${initiatorUser} TG ID: ${initiatorTgId}
+  has started a dispute with @${counterPartyUser} TG ID: ${counterPartyUserTgId} for the order
+
+  ${detailedOrder}
+
+  Seller Token: ${sellerToken}
+  Buyer Token: ${buyerToken}
+
+  @${initiatorUser} has been involved in ${buyerDisputes} disputes
+  @${counterPartyUser} has been involved in ${sellerDisputes} disputes
+you_started: '🥴 You have started a dispute on your order Id: ${orderId}.'
+counterpart_started: '🥴 Your counterparty started a dispute on your order Id: ${orderId}.'
+dispute_started: '${who} A solver will attend you soon, when he/she is assigned to your dispute the bot will tell you his/her username, only he/she will be able to attend you. You can write to him/her directly, but if he/she contacts you first, you must ask him/her to tell you what is the token of your dispute, your token is: ${token}.'
+must_be_valid_currency: 'Fiat_code must be a valid code, for example: USD, EUR. Check the full list with the command /listcurrencies'
+must_be_number_or_range: 'Fiat_amount must be a number or numeric range in the  <minimum>-<maximum> format'
+invalid_monero network_address: Invalid monero network address
+unavailable_monero network_address: Unavailable monero network address ${la}
+help: |
+  /sell <_sats amount_> <_fiat amount_> <_fiat code_> <_payment method_> [premium/discount] - Creates a Sell order
+  /buy <_sats amount_> <_fiat amount_> <_Fiat code_> <_payment method_> [premium/discount] - Creates a Purchase Order
+  /takeorder <_order id_> - Allows the user to take an order from the chat with the bot without going to the channel where it was published
+  /info - Shows additional info about the bot
+  /showusername - Toggles off the username display in each new order created. Default value is set to false
+  /showvolume - Shows trade volume when each order is created, default value is false
+  /setpayment request - This command allows the buyer to update the monero network payment request where to receive the sats 
+  /setaddress <_monero network address / off_> - Allows the buyer to establish a static payment address (monero network address), _off_ to deactivate 
+  /setlang - Allows the user to change the language
+  /settings - Displays the user's current settings
+  /listorders - Use this command to list all your pending transactions 
+  /listcurrencies - Lists all the currencies we can use to without indicatin the amount in sats. 
+  /fiatsent <_order id_> - Buyer informs that he has already sent FIAT money to seller
+  /release <_order id_> - Seller releases piconero 
+  /dispute <_order id_> - Opens a dispute between participant parties
+  /block <_@username/id_> - Blocks a user from interacting with your orders
+  /unblock <_@username/id_> - Unblocks a user
+  /blocklist - List of your blocked users
+  /cancel <_order id_> - Cancel an order that has not been taken yet
+  /cancelall - Cancel all posted and untaken orders
+  /terms - Shows the terms and conditions when using the bot
+
+  Nostr:
+  /setnpub <_nostr npub_> - Updates your nostr pubkey, this command is only executable in the /settings wizard
+  /nostr - Shows the bot's nostr pubkey and the relays used to publish
+
+  Communities:
+  /community - Create a new community
+  /mycomms - Shows the communities you have created
+  /mycomm <_@community_> - Enter Community Admin Wizard
+  /findcomms <_fiat code_> - Finds communities that operate with the indicated currency
+  /setcomm <_@groupOfACommunity / off_> - Set a default community or remove it with 'off'
+  /settleorder <_order id_> - Accept the seller's payment and automatically send the sats to the buyer, there must be a community by default
+  /cancelorder <_id orden_> - Cancels the order which returns the sats to the seller, there must be a community by default
+  /deldispute <_username_> <_id order_> - Deletes a dispute from the user in the community, there must be a community by default
+  /ban <_username_> - Ban a user from a community, there should be a default community
+  /unban <_username_> - Unban a user from a community, there should be a default community
+
+  /version - Shows the current version of the bot
+  /help - Help messages
+version: Version
+commit_hash: Hash of last commit
+must_be_gt_or_eq: ${fieldName} Must be greater or equal to ${qty}
+you_have_been_banned: You have been banned!
+I_told_seller_you_sent_fiat: 🤖 I told @${sellerUsername} that you have sent the fiat money. When the seller confirms that they have received your money, they should release the funds. If they refuse, you can open a dispute.
+buyer_told_me_that_sent_fiat: |
+  🤖 @${buyerUsername} has informed that he already sent you the fiat money. Once you confirm the reception, please release funds. You will not be able to create another order until you release funds.
+  
+  After releasing, the money will go to the buyer and there will be no turning back, so only proceed with this process if you are 💯 sure.
+
+  Press the following command if you want to release the sats to the buyer 👇
+release_order_cmd: /release
+you_have_orders_waiting: 🤖 you have one or more orders where the buyer informs that the fiat money was sent to you but you haven't released the sats yet. You will not be able to create new orders until you release such funds.
+user_banned: Banned user!
+user_unbanned: Unbanned user!
+user_not_found: User was not found in the database!
+parse_payment request_error: Error parsing payment request
+invalid_id: Invalid ID
+cant_take_own_order: You cannot take your own order.
+send_me_lnpayment request: Please send me a monero network payment request for ${amount} sats, although to make things easier for you, I also accept payment requests without a specified amount. I will make the payment of ${amount} sats.
+you_have_no_orders: You don't have active orders
+choose_order_for_dispute: 'Choose the order to initiate the dispute:'
+not_rate_for_currency: |
+  ${fiatRateProvider} There is no exchange rate for this currency,
+  if you want to use this currency, you must indicate how many piconero you want
+  If you woud like this currency in the listing, go to this link to place a request. 👇
+
+  🌐 https://yadio.io/api.html
+payment request_with_incorrect_amount: the amount stated in the payment request is incorrect
+payment request_updated: 📝 Payment has been correctly updated!
+payment request_updated_and_will_be_paid: Payments has been correctly updated and will be paid in the next few seconds!
+payment request_already_being_paid: You have alreday send an payment request for this order and I am trying to pay it in this very right moment.
+monero network_address_saved: Monero Network address has been saved
+cancel_error: This order cannot be cancelled at this moment
+cancel_success: 'You have cancelled the order ID: ${orderId}!'
+cancelall_success: You have cancelled all your published orders!
+already_cancelled: The order has already been cancelled!
+order_cancelled_by_admin: 'Admin has cancelled the order ID: ${orderId}!'
+order_completed: 'You have completed the order ID: ${orderId}!'
+order_completed_by_admin: 'Admin has completed the order ID: ${orderId}!'
+order_cancelled_by_counterparty: 'Your counterparty cancelled the order ID: ${orderId}!'
+have_to_wait_for_counterpart: 🕒 You have already made this operation, you must wait for the other party to take action
+ok_cooperativecancel: '👍 Counterparty agreed and the order ID: ${orderId} has been cancelled'
+refund_cooperativecancel: 💰 You have received a refund of your monero network payment, there is no further action to make
+init_cooperativecancel: |
+  🕒 You have started the cancellation of the order ID: ${orderId}, your counterparty must agree on the cancellation too. If they do not respond, you can open a dispute.
+  
+  No administrator will contact you to cancel your order unless you open a dispute first.  
+  
+counterparty_wants_cooperativecancel: |
+  😳 Your counterparty wants to cancel order ID: ${orderId}.
+  
+  No administrator will contact you to cancel your order unless you open a dispute first.
+  
+  If you agree on such cancellation, please execute the following command 👇  
+payment request_payment_failed: ⛔ I tried to send you the sats but the payment of your payment request failed, I will try ${attempts} more times in ${pendingPaymentWindow} minutes window, please check your node/wallet is online
+cant_take_more_orders: ⛔ Sorry! You can't take another order while you have others waiting for you
+seller_released: 💸 Seller has already released the piconero, you must wait for your payment request to be paid.
+your_purchase_is_completed: |
+  🪙 Your piconero purchase has been completed successfully, @${sellerUsername} has confirmed your fiat payment and I have paid your payment request, enjoy sound money!
+
+  ⚡️🍊⚡️
+problem_getting_price: There is a problem accessing this coin's price, please try later. If the problem persists, please get in touch with an administrator.
+update_user_setting: I have modify the field ${field} to ${newState}
+monero network_address_disabled: Monero Network address disabled
+invalid_range_with_amount: |
+  Ranges are only available for floating rates
+
+  Use ranges or specify the number of sats, but do not write both of them
+too_many_pending_orders: You have reached the maximum amount of orders that can be published simultaneously
+name: Name
+group: Group
+channel: Channel
+solver: Solver
+published: Published
+created: Created
+yes: Yes
+no: No
+no_community: No community
+wizard_add_payment request_init: |
+  🤖 I need you to send me an payment request for ${satsAmount} piconero that is worth ${currency} ${fiatAmount} so I can send you the money.
+
+  If you do not send the payment request within ${expirationTime} minutes the order will be cancelled
+wizard_add_payment request_exit: |
+  You have exited wizard mode, you can now write down the commands and add an payment request to the order with the command /setpayment request indicating Order ID and Payment. You may send me an payment request for ${amount} piconero, but I also accept payment requests with no amount specified:
+
+  /setpayment request
+wizard_community_enter_name: Pick a name for your community
+wizard_community_too_long_name: The name can have a maximum length of ${length} characters.
+wizard_community_enter_currency: Enter the code of the fiat currency(ies) with which users can operate in this community, if there is more than one you must enter each code separated by a blank space.
+wizard_community_enter_group: |
+  Pick an ID or a name for the group, the bot and you must be group administrators:
+
+  i.e: @MyCommunity
+wizard_community_enter_order_channels: |
+  All orders of your community must be published in a telegram channel, if you indicate me only one channel both Buy and Sell orders will be published there.
+
+  If you indicate two channels, Buy orders will be place in one and Sell orders in the other. Both you and the bot must be administrators in both channels.
+
+  Please indicate the name of the channel, or in case you want to use two chanels, indicate both names separated by a space.
+
+  i.e : @MyCommunitySell  @MyCommunityBuy
+wizard_community_one_or_two_channels: You must indicate either one or two channels
+wizard_community_enter_solvers: Now please write down the names of the users that will sort out disputes, each of them separated by a space.
+wizard_community_must_enter_names: You must add at least one name, or two separated by a space
+wizard_community_enter_solvers_channel: Indicate the ID or name of the channel that the bot must use to alert when a dispute is called, please use @ at the beginning of the channel name.
+wizard_community_success: |
+  Congratulations, you have created your community!
+
+  In order for your community to remain active it must have successfully completed orders in the last ${days} days.
+wizard_community_wrong_permissions: You do not have administrator permits for this group or channel
+wizard_community_you_are_not_admin: You are not admin on ${channel}.
+wizard_community_duplicated_name: The name you entered is already in use by another community, try again with a different one.
+wizard_to_exit: /exit to exit the wizard.
+wizard_exit: You have exited wizard mode, you can now write commands
+wizard_add_fiat_amount: |
+  Please indicate the amount of ${currency} you want to ${action}.
+
+  Remember it must be only numbers and be between ${minAmount} and ${maxAmount}:
+wizard_add_fiat_wrong_amount: Invalid amount, input must be between ${minAmount} and ${maxAmount}, it must be only numbers.
+wizard_add_fiat_correct_amount: 'Amount: ${currency} ${fiatAmount}.'
+order_expired: This order has expired!
+cant_add_payment request: You can no longer add an payment request to this order!
+expired_order: |
+  This order has expired without completion
+
+  ${detailedOrder}
+
+  @${sellerUser.username} has ${sellerUser.disputes} disputes
+  @${buyerUser.username} has ${buyerUser.disputes} disputes
+expired_order_to_buyer: |
+  🚨🚨🚨 This order is about to expire and must be completed or cancelled immediately, if you haven't sent the fiat money yet, you can still cancel with the /cancel command.
+
+  If you sent the fiat money but the seller refuses to release the sats, you can open a dispute with the /dispute command. The hold payment request that the seller paid has an expiration time and you must resolve this order before it expires or you risk losing your money.
+
+  If you need help, you can write to the group ${helpGroup}
+expired_order_to_seller: |
+  🚨🚨🚨 This order is about to expire and must be completed or cancelled immediately, if you haven't received the fiat money yet, you can still cancel with the /cancel command.
+
+  If you received the fiat money please release the funds with the /release command, otherwise you are at risk of the buyer opening a dispute which will affect your reputation.
+
+  If you need help, you can write to the group ${helpGroup}
+didnt_add_payment request: '🤨 You have not sent the payment request to receive sats for the order ID: ${orderId}'
+buyer_havent_add_payment request: '😔 Buyer has not sent me the payment request to receive the sats for your order ID: ${orderId}, your sats were sent back to you'
+buyer_havent_add_payment request_to_admin_channel: 'Buyer @${username} (${tgId}) took the order ID: ${orderId} but has not sent the payment request where to receive sats, time has expired, the order has being republished.'
+hold_payment request_expired_to_buyer: |
+  The hold payment request for order ID ${orderId} expired before the trade was completed. The sats have been returned to the seller.
+
+  If you need help, you can write to the group ${helpGroup}
+hold_payment request_expired_to_seller: |
+  The hold payment request for order ID ${orderId} expired before the trade was completed. Your sats have been returned to you.
+
+  If you need help, you can write to the group ${helpGroup}
+havent_paid_payment request: '🤨 You have not paid the payment request to sell sats for the order ID: ${orderId}'
+seller_havent_paid_payment request: '😔 Seller has not paid the payment request for your purchase ID: ${orderId}, the operation was cancelled.'
+seller_havent_add_payment request_to_admin_channel: 'Seller @${username} (${tgId}) has not paid the payment request of order ID: ${orderId} time lapse ended and the order has been published again.'
+pending_payment_success_to_admin: |
+  User @${username} had a pending payment request, the payment for buying order ID: ${orderId} for ${amount} piconero, was finally executed after ${attempts} attempts.
+
+  Proof of payment: ${paymentSecret}
+pending_payment_success: |
+  I have paid the monero network payment request for ${amount} piconero, order ID: ${id}!
+
+  Proof of payment: ${paymentSecret}
+pending_payment_failed: |
+  🤖 I have tried to pay your payment request ${attempts} times and failed. Sometimes the Monero Network Network users can't receive payments because their wallet has not enough inbound liquidity or the node is not well connected in the network. You might want to try to generate an payment request from another wallet.
+pending_payment_failed_earnings: |
+  🤖 I have tried to pay your withdrawal payment request ${attempts} times and failed. Please try again with a new payment request from another wallet.
+pending_payment_failed_to_admin: |
+  Payment of the payment request for the Buy order ${orderId} of user @${username} has failed.
+
+  Payment attempts: ${attempts}
+selling_sats: Selling sats
+buying_sats: Buying sats
+showusername_selling_sats: '@${username} is selling sats'
+showusername_buying_sats: '@${username} is buying sats'
+receive_payment: Receive payment
+pay: Pay
+is: is
+trading_volume: 'Trading volume: ${volume} sats'
+piconero: piconero
+by: by
+rate: Rate
+has_successful_trades: Has ${trades} successful trades
+user_age: "Has been using the bot for ${pluralize(days, 'day', 'days')}"
+price: Price
+for: For
+generic_error: An error occurred
+sats: sats
+no_capital_letters: 🤖 You are trying to execute a command with the first letter capitalized. Please write the entire command in lowercase.
+unknown_command: 😕 I do not understand. Please use /help to see the list of available commands
+payment request_invalid_error: |
+  Error parsing the payment request. Please copy-paste a monero network payment request starting with 'lnbc'.
+
+  If you want to abort and return to the command entering mode just run /exit
+payment request_expiry_too_short_error: Payment expiry is too short
+payment request_has_expired_error: Payment has expired
+payment request_has_wrong_destination_error: Payment has a wrong destination
+payment request_must_be_larger_error: Payment must be for at least ${minPayment} sats
+hours: hours
+minutes: minutes
+community_updated: Community successfully updated
+operation_successful: Operation successful!
+select_community: Select the community
+what_modify: What do you want to modify?
+channels: Channels
+dispute_solvers: Solvers
+no_default_community: You no longer have a community by default
+community_not_found: Community not found
+currency: Currency
+currencies: Currencies
+currency_not_supported: |
+  This currency cannot be used in this community, it is only allowed to use [${currencies}].
+
+  You can leave this community executing /setcomm off
+press_to_continue: Press the button to continue
+receive: receive
+send: send
+new_dispute: ⚠️⚠️⚠️ A user has started a dispute, press the button to take it
+take_dispute: Take dispute
+not_authorized: 🤨 You are not authorized to perform this operation
+need_default_community: To perform this operation, you need to have a default community
+enter_sats_amount: Enter sats amount, enter only numbers.
+market_price: Market price
+enter_currency: 'Enter a currency by your code, eg: USD'
+choose_currency: Choose a currency
+enter_currency_amount: Enter the amount of ${currency}, enter only numbers.
+enter_premium_discount: Enter the premium(+) or discount(-) to apply to the market price.
+no_premium_or_discount: No premium or discount
+enter_payment_method: Enter the payment method
+invalid_currency: Invalid currency
+not_number: It must be a number
+not_zero: Cannot be 0 (zero)
+not_negative: Cannot be a negative number
+wizard_community_wrong_percent: The percentage must be between 0 and 100
+wizard_community_enter_fee_percent: |
+  Enter the fee:
+
+  The fee in a community is variable and is indicated as a percentage from 0 to 100. If you do not want to charge a fee, indicate 0. If you want to charge half of the maximum value, indicate 50, if you want it to have the maximum value, indicate 100.
+fee: Fee
+use_default: Use by default
+orders: Orders
+volume: Volume
+users: Users
+not_found_dispute: There is no dispute for this order
+max_allowed: The maximum allowed is ${max}
+dispute_channel: Dispute channel
+not_wizard: You are not in wizard mode at the moment, if you have doubts you can type /help
+wizard_help: You are in wizard mode, if you need to go back to command mode run /exit
+hold_payment request_memo: '@${botName} - Escrow amount Order #${orderId}: SELL XMR for ${fiatCode} ${fiatAmount} - It WILL FREEZE IN YOUR WALLET. It will release once you run /release. It will return if buyer does not confirm the payment'
+tap_button: Select an order to perform the operation
+tap_release: Select the order to release the funds, you will see a confirmation before proceeding.
+release_confirmation_message: |
+  You are about to release the following order:
+
+  🆔 Order ID: ${orderId}
+  👤 Counterparty: @${counterparty}
+  ⚡ Amount: ${amount} sats
+  💰 Fiat equivalent: ${fiatAmount} ${fiatCode}
+
+  ⚠️ This operation cannot be reversed.
+
+  Do you want to confirm this operation?
+release_confirm_button: Confirm
+release_cancel_button: Cancel
+release_operation_cancelled: Release operation cancelled.
+earnings: Earnings
+premium: Premium
+discount: Discount
+premium_discount: premium/discount
+withdraw_earnings: Withdraw earnings
+payment request_expired_earnings: The payment request has expired, resubmit a withdrawal request with a new payment request.
+what_to_do: What do you want to do?
+community: Community
+seller_already_released: Don't worry, the seller has already released the funds 🥲
+select_language: Select language
+must_enter_text: You must enter only text
+current_earnings: |
+  Orders completed so far in the community: ${ordersToRedeem}
+
+  Community Earnings: ${earnings} sats
+you_dont_have_communities: You have no communities created
+users_added: 'You have added: ${users}'
+users_not_added: 'Could not add to: ${users}; please make sure these users have started the bot'
+delete_community: Delete community
+are_you_sure: Are you sure?
+no_permission: You do not have permission to perform this operation
+make_public: Make public
+make_private: Make private
+bot_kicked: bot was kicked from the chat, it must be a member and admin
+chat_not_found: Chat not found. Are you sure you added the bot to the group/channel?
+not_member: You are not a member of that chat
+upgraded_to_supergroup: The chat was upgraded to 'supergroup' and the ID has changed, check the chat ID again
+community_deleted: This community was deleted due to inactivity. I have unlinked you from it, try to create the order again
+dispute_too_soon: You can't start a dispute too soon, be patient and wait a few minutes for your counterparty to reply
+maintenance: 🚨 Bot in maintenance, please try again later 🚨
+
+# START modules/community
+community_admin: |
+  <strong>Community Admin Mode</strong>
+  > ${community.name} (${community.group})
+  
+  Public:
+    ${community.public ? 'Yes' : 'No'}
+  Fee:
+    ${community.fee}
+  Earnings:
+    ${community.earnings}
+  Language:
+    ${community.language || 'en'}
+  npub:
+    <code>${community.nostr_public_key || ''}</code>
+
+  /help - help messages.
+  /exit - to exit the wizard.
+community_admin_help: |
+  <strong>Community Admin Mode</strong>
+  # commands
+
+  /setnpub &lt;npub&gt; - Configure Nostr community's public key.
+  /setlanguage &lt;lang&gt; - Configure community's language for published messages.
+community_npub_updated: You added the community's pubkey ${npub} successfully!
+community_language_updated: You updated the community's language to ${language} successfully!
+wizard_community_enter_language: 'Enter the language code for your community (en, es, fr, de, it, pt, ru, uk, ko, fa)'
+wizard_community_invalid_language: 'Invalid language code. Please enter one of the following - en, es, fr, de, it, pt, ru, uk, ko, fa'
+language: Language
+# END modules/community
+
+# START modules/nostr
+user_npub_updated: You added your pubkey ${npub} successfully!
+nostr_info: |
+  npub:
+  <code>${npub}</code>
+
+  hex:
+  <code>${publicKey}</code>
+
+  relays:
+  ${relays}
+npub_not_valid: |
+  Not a valid <a href="https://github.com/nostr-protocol/nips/blob/master/19.md">NIP-19</a> npub. Please check your input.
+  Example:
+  /setnpub npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6
+# END modules/nostr
+
+# START modules/orders
+order_not_found: Order not found.
+# END modules/orders
+
+# START modules/user
+user_settings: |
+  <strong>User settings for @${user.username}</strong>
+
+  Language:
+    ${language.emoji} ${language.name}
+  Community:
+    ${community || '🛇'}
+  npub:
+    <code>${npub || '🛇'}</code>
+  monero network address:
+    <code>${monero network_address || '🛇'}</code>
+
+  <strong># HELP</strong>
+  /setnpub &lt;npub&gt; - Configure user's Nostr public key.
+  /exit - to exit the wizard.
+# END modules/user
+# check hold payment request
+payment request_settled: Payment already settled
+payment request_cancelled: Payment cancelled
+payment request_held: Payment held
+payment request_no_info: I don't have information for that payment request
+bot_info: |
+  Bot fee: ${bot_fee}
+
+  Max routing fee: ${routing_fee}
+
+  Node URI: `${node_uri}`
+  
+  Node status: ${status}
+
+  User info:
+
+  ${user_info}
+user_info: |
+  Volume traded: ${volume_traded}
+  Total rating: ${total_rating}
+  Disputes: ${disputes}
+disclaimer: |
+  *By using the P2P trade bot, you agree to the following terms and conditions:*
+
+  The bot is an open-source software that is available for anyone to use, copy, modify, and run. The developers are not responsible for the actions of other individuals using the software in any manner, whether legal or illegal, honest or dishonest.
+
+  The bot is provided on an "as is" and "as available" basis, and the developers make no warranties of any kind, express or implied, with respect to the bot or its use.
+
+  The developers and the dispute resolvers make their best efforts to remove bad actors, frauds, and scams from using the bot, but the user recognizes that the system can be exploited and accepts full responsibility while using it.
+
+  Neither the developers nor the dispute resolvers are responsible for any losses or damages that the user may suffer as a result of using the bot.
+order_frozen: You have frozen the order
+paytobuyer_only_frozen_orders: The paytobuyer command can only be used on orders with FROZEN or PAID_HOLD_INVOICE status
+settleorder_only_dispute_orders: The settleorder command can only be used on orders with DISPUTE status
+dispute_solver: 👮‍♂️ A solver will be attending your dispute, you can write to him/her directly by tapping his/her username => @${solver} <=, if the solver writes to you first, you should ask him/her to tell you what is the token of your dispute, your token is ${token}.
+setpayment request_no_response: You have no orders to be paid
+privacy: |
+  *Privacy Policy*
+  
+  Your privacy is important to us, and we are committed to protecting your personal information. This Privacy Policy explains what information we collect, how, and for what purpose.
+
+  *1. Information We Collect:*  
+    - _User Information:_ Your username and Telegram ID, obtained through the Telegram API.
+    - _Bot Activity Data:_ Includes the number of completed transactions, the number of days you have used the bot, the total trading volume, the counterpart's rating, and the dispute record, if any.
+
+  *2. How We Use the Information:* 
+    - _Reputation System:_ To build and maintain the reputation system for each user.
+    - _Dispute Resolution:_ In case of a dispute, we provide the mediator (solver) with the following information: your username, Telegram ID, number of completed transactions, counterpart's rating, number of days using the bot, and the number of accumulated disputes.
+user_already_blocked: User is already blocked
+user_blocked: User successfully blocked
+user_unblocked: User successfully unblocked
+blocklist_empty: You do not have any blocked user
+orders_in_process: There are orders in process with this user
+user_order_is_blocked_by_user_taker: You can't take this order because you blocked its maker
+user_taker_is_blocked_by_user_order: You can't take this order because its maker blocked you
+block_usage: "Usage: /block @Username or /block telegramId"
+unblock_usage: "Usage: /unblock @Username or /unblock telegramId"
+block_failed: "Error blocking the user"
+unblock_failed: "Error unblocking the user"
+check_solvers: Your community ${communityName} does not have any solvers. Please add at least one within ${remainingDays} days to prevent the community from being disabled.
+check_solvers_last_warning: Your community ${communityName} does not have any solvers. Please add at least one today to prevent the community from being disabled.
+image_processing_error: We had an error processing the image, please wait a few minutes and try again
+community_payment_methods: "Payment methods"
+enter_community_payment_methods: "Enter the payment methods accepted in your community, separated by commas (e.g.: Bank transfer, Cash, PayPal)"
+current_payment_methods: "Current payment methods: ${methods}"
+select_payment_methods: "Select one or more payment methods:"
+confirm_payment_methods: "✅ Confirm"
+no_payment_method_selected: "Please select at least one payment method"
+payment_methods_saved: "Payment methods saved ✅"
+custom_payment_method: "✍️ Custom payment method"
+payment_methods_reset: "Payment methods removed. Users can now enter any payment method freely."
+payment_methods_wizard_commands: "/reset — remove all payment methods and restore default behavior\n/exit — exit without saving"
